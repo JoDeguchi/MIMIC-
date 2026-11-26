@@ -22,6 +22,7 @@ void Player::Init(float startX, float startY)
 	leaf = LEAF_GREEN;
 	leaf_obj.Init();
 	walk_anim = 0.0f;
+
 }
 
 //	プレイヤーの状態更新　
