@@ -14,9 +14,18 @@ private:
 	Leaf leaf_obj;							//	葉のインスタンス
 
 	float walk_anim = 0;					//	足の歩くアニメ
-	float pop_timer = 0.0f;			//	着替え直後のふくらみ用
+	float pop_timer = 0.0f;					//	着替え直後のふくらみ用
+
+	bool hidden = false;					//	隠れているか
+	int hideIcon = -1;						//	隠れているときの目印の画像
+
 
 public:
+
+	Player() = default;
+	~Player();
+	Player(const Player&) = delete;				//	画像のハンドルを持つので、コピー禁止
+	Player& operator=(const Player&) = delete;
 
 	void Init(float startX, float startY);	//	開始地点も
 	void Update(const Map& map);
@@ -32,4 +41,7 @@ public:
 		pop_timer = 1.0f;				//	ふくらみ開始
 	}
 	LeafType GetLeaf() const { return leaf; }
+	//	隠れているか
+	void SetHidden(bool h) { hidden = h; }
+	bool IsHidden() const { return hidden; }
 };

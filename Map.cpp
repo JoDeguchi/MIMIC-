@@ -35,6 +35,12 @@ namespace
     constexpr float LOG_THICK = 20.0f;     // 倒木の太さの半分（倍率1.0のとき）
     constexpr float LOG_TILT = 25.0f * 3.14159265f / 180.0f;  // 倒木画像の傾き（縦から25度）
 
+    //  落ち葉だまり
+    constexpr int   PILE_COUNT = 20;            //  数（5種類 × 4つ）
+    constexpr float PILE_RADIUS_MIN = 55.0f;    //  半径の最小
+    constexpr float PILE_RADIUS_MAX = 80.0f;    //  半径の最大
+    constexpr float PILE_HIDE_RATE = 0.9f;      //  円のどこまでで隠れるか（外の葉っぱは、はみ出すので）
+    constexpr float TREE_HIDE_RATE = 0.75f;     //  枝葉の円のどこまでで隠れるか
 }
 
 //  マップ全体の幅高さを渡す
@@ -88,6 +94,7 @@ void Map::CreateFloorLeaves()
     floorLeaves.clear();   //   まとめて初期化
 
     int leaf_count = LEAF_NUM;  //  数
+
 
     for (int i = 0; i < leaf_count; i++) {
         LeafPiece lp;
@@ -154,6 +161,44 @@ void Map::CreateTrees()
         AddTree(x, y, 0.20f, 50.0f, 14, 30.0f, 38.0f);
     }
 }
+//  落ち葉だまり生成
+void Map::CreateLeafPiles()
+{
+    piles.clear();
+    float x = 0, y = 0;
+
+    for (int i = 0; i < PILE_COUNT; i++)
+    {
+        float radius = GetRandomF(PILE_RADIUS_MIN, PILE_RADIUS_MAX);
+
+        //  ほかの物（木・切り株・倒木・ほかの落ち葉だまり）と、重ならない場所を探す
+        if (!TryPlace(radius + 10.0f, x, y)) continue;
+
+        LeafPile pile;
+        pile.x = x;  pile.y = y;
+        pile.radius = radius;
+        //  i を種類の数で割ったあまり → 5種類が、同じ数ずつ出る
+        pile.type = (LeafType)(i % LEAF_COUNT);
+
+        //  葉っぱの数 ＝ 面積に比例（半径が大きいほど多い）
+        int leafCount = (int)(radius * radius / 150.0f);
+
+        for (int j = 0; j < leafCount; j++)
+        {
+            float ang = GetRandomF(0.0f, PI2);
+            float dist = radius * sqrtf(GetRandomF(0.0f, 1.0f));   //  円の中に均等に
+
+            LeafPiece lp;
+            lp.x = x + cosf(ang) * dist;
+            lp.y = y + sinf(ang) * dist;
+            lp.size = GetRandomF(22.0f, 30.0f);
+            lp.angle = GetRandomF(0.0f, PI2);
+            lp.type = pile.type;
+            pile.leaves.push_back(lp);
+        }
+        piles.push_back(pile);
+    }
+}
 
 //  物体生成（切り株、倒木）
 void Map::CreateObjects()
@@ -192,12 +237,15 @@ void Map::CreateObjects()
 
 void Map::Init()
 {
-    SRand(1234);            //   毎回同じ配置にする
-    CreateBlobs();          //   地面のしみの呼び出し
-    leafRenderer.Init();    //   葉っぱ　一度だけ初期化
-    CreateFloorLeaves();    //   落ち葉の呼び出し
-    CreateTrees();          //   木の呼び出し
-    CreateObjects();        // 物体生成呼び出し
+    SRand(1234);            //  毎回同じ配置にする
+    placed.clear();
+    CreateBlobs();          //  地面のしみの呼び出し
+    leafRenderer.Init();    //  葉っぱ　一度だけ初期化
+    CreateFloorLeaves();    //  落ち葉の呼び出し
+    CreateTrees();          //  木の呼び出し
+    CreateObjects();        //  物体生成呼び出し
+    CreateLeafPiles();      //  落ち葉だまり呼び出し
+    SRand(GetNowCount());
 }
 
 //  マップの描画
@@ -236,6 +284,28 @@ void Map::Draw(const Camera& camera)
 
         leafRenderer.Draw(floorLeaves[i].type, sx, sy,
             floorLeaves[i].size,floorLeaves[i].angle, 255,false);
+    }
+    //--------------------------------------------
+    //  落ち葉だまり
+    for (size_t i = 0; i < piles.size(); i++)
+    {
+        const LeafPile& pile = piles[i];
+        float sx = pile.x - camX;
+        float sy = pile.y - camY;
+        if (!OnScreen(sx, sy, pile.radius + 40.0f)) continue;
+
+        //  下に、暗い円を敷く（こんもりした場所に見える）
+        SetBlend(90);
+        DrawCircleAA(sx, sy, pile.radius, 32, GetColor(15, 25, 10), TRUE);
+        NoBlend();
+
+        //  葉っぱ
+        for (size_t j = 0; j < pile.leaves.size(); j++)
+        {
+            const LeafPiece& lp = pile.leaves[j];
+            leafRenderer.Draw(lp.type, lp.x - camX, lp.y - camY,
+                lp.size, lp.angle, 255, false);
+        }
     }
     //----------------------------------------------
     // 切り株
@@ -369,4 +439,21 @@ void Map::ResolveCollision(float& px, float& py, float pr) const
             l.x + dirX * half, l.y + dirY * half,     //  b：もう片はし
             LOG_THICK * l.scale);
     }
+}
+//  隠れているかの判定
+bool Map::IsCamouflaged(float x, float y, LeafType type) const
+{
+    //  同じ種類の、落ち葉だまりの中
+    for (size_t i = 0; i < piles.size(); i++) {
+        const LeafPile& p = piles[i];
+        if (p.type != type) continue;
+        if (GetDistance(x, y, p.x, p.y) < p.radius * PILE_HIDE_RATE) return true;
+    }
+    //  同じ種類の葉っぱの、木の下
+    for (size_t i = 0; i < trees.size(); i++) {
+        const Tree& t = trees[i];
+        if (t.type != type) continue;
+        if (GetDistance(x, y, t.x, t.y) < t.spendRadius * TREE_HIDE_RATE) return true;
+    }
+    return false;
 }

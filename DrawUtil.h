@@ -142,4 +142,13 @@ namespace DrawUtil
 		//  その点を、円の中心とみなして押し出す
 		PushOutCircle(px, py, pr, cx, cy, thick);
 	}
+
+	//	角度 cur を、目標 target へ、近いほうに回す
+	inline float TurnToward(float cur, float target, float rate)
+	{
+		float diff = target - cur;
+		while (diff > PI) diff -= PI2;		//	-180度〜+180度に収める（近いほうに回る）
+		while (diff < -PI) diff += PI2;
+		return cur + diff * rate;
+	}
 }

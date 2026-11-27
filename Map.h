@@ -43,6 +43,15 @@ private:
         std::vector<LeafPiece> leaves;  //  枝葉の葉っぱ
     };
     //------------------------------------------
+    //  落ち葉だまり（同じ種類の葉っぱが、円状に集まった場所）
+    struct LeafPile
+    {
+        float x, y;                     //  中心
+        float radius;                   //  広がりの半径
+        LeafType type;                  //  葉っぱの種類
+        std::vector<LeafPiece> leaves;  //  集まっている葉っぱたち
+    };
+    //------------------------------------------
     //  切り株
     struct Stump
     {
@@ -69,6 +78,7 @@ private:
     std::vector<Blob>           blobs;          //  しみ
     std::vector<LeafPiece>      floorLeaves;    //  落ち葉
     std::vector<Tree>           trees;          //  木
+    std::vector<LeafPile>       piles;          //  落ち葉だまり
     std::vector<Stump>          stumps;         //  切り株
     std::vector<FallenTree>     logs;           //  倒木
     std::vector<Placed>         placed;         //  置いたのを記録
@@ -80,6 +90,8 @@ private:
     void AddTree(float x, float y, float trunkScale, float canopyR,
         int leafCount, float sizeMin, float sizeMax);
     void CreateTrees();
+    //  落ち葉だまり
+    void CreateLeafPiles();
     // 切り株と倒木を生成
     void CreateObjects();        
 
@@ -106,5 +118,7 @@ public:
 
     //  当たり判定：プレイヤー(x,y,半径 r)を、障害物の外へ押し出す
     void ResolveCollision(float& x, float& y, float r) const;
+    //  敵から隠れているか
+    bool IsCamouflaged(float x, float y, LeafType type) const;
 
 };

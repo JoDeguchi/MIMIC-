@@ -15,6 +15,11 @@ namespace
 	constexpr float HIT_RADIUS = 14.0f;
 }
 
+Player::~Player()
+{
+	if (hideIcon != -1) DeleteGraph(hideIcon);
+}
+
 //	初期化
 void Player::Init(float startX, float startY)
 {
@@ -24,6 +29,10 @@ void Player::Init(float startX, float startY)
 	leaf = LEAF_GREEN;
 	leaf_obj.Init();
 	walk_anim = 0.0f;
+
+	if (hideIcon == -1) 
+		hideIcon = LoadGraph("data/hide_aikon.png");	
+	hidden = false;
 
 }
 
@@ -107,5 +116,13 @@ void Player::Draw(const Camera& camera)
 	FillEllipse(f, -0.035f * size, -0.47f * size, 1.6f, 1.6f, GetColor(15, 15, 15));
 	FillEllipse(f, 0.035f * size, -0.47f * size, 1.6f, 1.6f, GetColor(15, 15, 15));
 
+	//	隠れているときは、右上にアイコン
+	if (hidden && hideIcon != -1) {
+		float ix = sx + 0.55f * size;
+		float iy = sy - 0.60f * size;
+		SetDrawMode(DX_DRAWMODE_BILINEAR);
+		DrawRotaGraphF(ix, iy, 36.0 / 348.0, 0.0, hideIcon, TRUE);	//	36px の大きさで
+		SetDrawMode(DX_DRAWMODE_NEAREST);
+	}
 
 }

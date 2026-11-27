@@ -24,7 +24,6 @@ private:
     //  描画する画像をまとめて
     std::vector<GraphDraw> graphs; 
     std::vector<Enemy> enemies;
-	
 
 public:
 
