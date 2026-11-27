@@ -7,6 +7,8 @@
 #include "Graph.h"
 #include "Camera.h"
 #include "Player.h"
+#include "Enemy.h"
+#include "Palette.h"
 
 class StartGameState :public GameState
 {
@@ -17,8 +19,11 @@ private:
     Camera camera;
     Map map;
     Player player;
+    Palette palette;
+
     //  描画する画像をまとめて
     std::vector<GraphDraw> graphs; 
+    std::vector<Enemy> enemies;
 	
 
 public:

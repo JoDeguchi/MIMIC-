@@ -23,6 +23,9 @@
     <Filter Include="ソース ファイル\Leaf">
       <UniqueIdentifier>{77944800-87fb-48d3-932b-56ed5dd0000d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Enemy">
+      <UniqueIdentifier>{80552805-75b3-4c13-96c9-9f8a15fc60c5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="GameManager.cpp">
@@ -51,6 +54,12 @@
     </ClCompile>
     <ClCompile Include="Leaf.cpp">
       <Filter>ソース ファイル\Leaf</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>ソース ファイル\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Palette.cpp">
+      <Filter>ソース ファイル\Player</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -95,6 +104,12 @@
     </ClInclude>
     <ClInclude Include="Leaf.h">
       <Filter>ソース ファイル\Leaf</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>ソース ファイル\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Palette.h">
+      <Filter>ソース ファイル\Player</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

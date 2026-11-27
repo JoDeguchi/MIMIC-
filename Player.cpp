@@ -11,6 +11,8 @@ namespace
 	constexpr float BODY_SIZE = 60.0f;  //  体の大きさ
 	constexpr float MAP_GAP = 20.0f;	//	マップ移動可能余白
 	constexpr float WALK_RATE = 14.0f / 60.0f;	//	歩く速さ（秒速）
+	// 当たり判定の半径
+	constexpr float HIT_RADIUS = 14.0f;
 }
 
 //	初期化
@@ -31,6 +33,13 @@ void Player::Update(const Map& map)
 	//	マップの幅取得
 	int mapW = map.GetWidth();
 	int mapH = map.GetHeight();
+
+	//	着替えのふくらみを、時間で戻す（止まっているときも動かすため、先頭に置く）
+	if (pop_timer > 0.0f) {
+		pop_timer -= 0.06f;
+		if (pop_timer < 0.0f) pop_timer = 0.0f;
+	}
+
 	//	入力用
 	float ix = 0.0f, iy = 0.0f;	
 
@@ -61,6 +70,9 @@ void Player::Update(const Map& map)
 	
 	//	足の歩くアニメ
 	walk_anim += WALK_RATE;
+
+
+	map.ResolveCollision(pos_x, pos_y, HIT_RADIUS);
 }
 
 void Player::Draw(const Camera& camera) 
@@ -69,7 +81,7 @@ void Player::Draw(const Camera& camera)
 	float sx = pos_x - camera.GetX();
 	float sy = pos_y - camera.GetY();
 	//	着替え直後のふくらみ大きさ
-	float pop = 1.0f;						
+	float pop = 1.0f + 0.25f * sinf(pop_timer * PI);
 	float size= BODY_SIZE * pop;
 
 	//	足の描画（体を軸として）

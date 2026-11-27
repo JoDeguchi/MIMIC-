@@ -28,6 +28,13 @@ namespace
     constexpr float STUMP_RADIUS = 50.0f;
     constexpr float LOG_RADIUS = 80.0f;   // 倒木は細長いので、長さの半分
     constexpr float GAP = 25.0f;          // 余白
+
+    //  ---- 当たり判定 ----
+    constexpr float TRUNK_HIT = 0.8f;      // 幹の画像の半径(50)のうち、実際に当たる割合
+    constexpr float LOG_HALF_LEN = 62.0f;  // 倒木の線分の、半分の長さ（倍率1.0のとき）
+    constexpr float LOG_THICK = 20.0f;     // 倒木の太さの半分（倍率1.0のとき）
+    constexpr float LOG_TILT = 25.0f * 3.14159265f / 180.0f;  // 倒木画像の傾き（縦から25度）
+
 }
 
 //  マップ全体の幅高さを渡す
@@ -333,4 +340,33 @@ bool Map::TryPlace(float arg_space, float& outX, float& outY)
         return true;
     }
     return false;
+}
+
+//  当たり判定押し戻し
+void Map::ResolveCollision(float& px, float& py, float pr) const
+{
+    //  木の幹
+    for (size_t i = 0; i < trees.size(); i++) {
+        const Tree& t = trees[i];
+        PushOutCircle(px, py, pr, t.x, t.y, STUMP_RADIUS * t.trunkScale * TRUNK_HIT);
+    }
+    //  切り株
+    for (size_t i = 0; i < stumps.size(); i++) {
+        const Stump& s = stumps[i];
+        PushOutCircle(px, py, pr, s.x, s.y, STUMP_RADIUS * s.scale * TRUNK_HIT);
+    }
+    //  倒木
+    for (size_t i = 0; i < logs.size(); i++) {
+        const FallenTree& l = logs[i];
+
+        //  線分の向き（画像が縦から傾いている。反転なら逆向きに傾く）
+        float dirX = sinf(LOG_TILT) * (l.flip ? -1.0f : 1.0f);
+        float dirY = -cosf(LOG_TILT);
+        float half = LOG_HALF_LEN * l.scale;
+
+        PushOutSegment(px, py, pr,
+            l.x - dirX * half, l.y - dirY * half,     //  a：片はし
+            l.x + dirX * half, l.y + dirY * half,     //  b：もう片はし
+            LOG_THICK * l.scale);
+    }
 }

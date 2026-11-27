@@ -98,4 +98,48 @@ namespace DrawUtil
 			DrawTriangleAA(ox, oy, ax[i], ay[i], ax[j], ay[j], col, TRUE);
 		}
 	}
+
+	//  円と円のあたり判定（プレイヤーを押し戻す）
+	inline void PushOutCircle(float& px, float& py, float pr,
+		float cx, float cy, float cr)
+	{
+		//  ２つの距離を求める（あとで関数化する）
+		float dx = px - cx;
+		float dy = py - cy;
+		float d = sqrtf(dx * dx + dy * dy);
+		//  判定最小
+		float minDist = pr + cr;
+		//  めり込んでいない
+		if (d >= minDist) return;
+		//  ぴったり重なったときdが0で割ってしまうのでバグ防止
+		if (d < 0.0001f) {
+			py = cy - minDist;
+			return;
+		}
+		//  中心から、プレイヤーへの向き × minDist の位置に戻す
+		px = cx + dx / d * minDist;
+		py = cy + dy / d * minDist;
+	}
+
+	// 線分と円（プレイヤー）のあたり判定（押し戻し）
+	inline void PushOutSegment(float& px, float& py, float pr,
+		float ax, float ay, float bx, float by, float thick)
+	{
+		//  傾きがあるのでベクトル方向で示す
+		float abx = bx - ax;
+		float aby = by - ay;
+
+		//  プレイヤーに一番近い線分上の位置を探す
+		float t = ((px - ax) * abx + (py - ay) * aby) / (abx * abx + aby * aby);
+		//  0から1に収める
+		if (t < 0.0f) t = 0.0f;
+		if (t > 1.0f) t = 1.0f;
+
+		//  線分の上で、いちばん近い点をもとめる
+		float cx = ax + abx * t;
+		float cy = ay + aby * t;
+
+		//  その点を、円の中心とみなして押し出す
+		PushOutCircle(px, py, pr, cx, cy, thick);
+	}
 }

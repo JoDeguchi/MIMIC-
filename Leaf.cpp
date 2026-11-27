@@ -12,7 +12,7 @@ void Leaf::Init()
 
 	for (int i = 0; i < LEAF_COUNT; i++) {
 		//	描画したい大きさ
-		leaf_imgH[i] = 120; leaf_imgH[i] = 120;
+		leaf_imgW[i] = 120; leaf_imgH[i] = 120;
 		//	読み込み
 		leaf_hnd[i] = LoadGraph(file_name[i]);
 

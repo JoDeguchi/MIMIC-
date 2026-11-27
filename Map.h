@@ -91,6 +91,9 @@ public:
     Map();
     // 画像の解放
     ~Map();
+    // 画像のハンドルを持つので、コピーは禁止
+    Map(const Map&) = delete;
+    Map& operator=(const Map&) = delete;
     // マップ初期化
     void Init();
     //   描画
@@ -100,5 +103,8 @@ public:
     //  マップ全体の幅と高さをゲッター関数で呼ぶ
     int GetWidth()  const;
     int GetHeight() const;
+
+    //  当たり判定：プレイヤー(x,y,半径 r)を、障害物の外へ押し出す
+    void ResolveCollision(float& x, float& y, float r) const;
 
 };

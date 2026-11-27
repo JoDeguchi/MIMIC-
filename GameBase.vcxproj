@@ -137,8 +137,10 @@
   <ItemGroup>
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="EndingState.cpp" />
+    <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="Leaf.cpp" />
     <ClCompile Include="Map.cpp" />
+    <ClCompile Include="Palette.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="StartGameState.cpp" />
     <ClCompile Include="GameManager.cpp" />
@@ -150,11 +152,13 @@
     <ClInclude Include="Config.h" />
     <ClInclude Include="DrawUtil.h" />
     <ClInclude Include="EndingState.h" />
+    <ClInclude Include="Enemy.h" />
     <ClInclude Include="Graph.h" />
     <ClInclude Include="KeyReader.h" />
     <ClInclude Include="Leaf.h" />
     <ClInclude Include="Map.h" />
     <ClInclude Include="MouseReader.h" />
+    <ClInclude Include="Palette.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="StartGameState.h" />
     <ClInclude Include="GameManager.h" />

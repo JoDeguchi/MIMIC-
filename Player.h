@@ -13,8 +13,8 @@ private:
 	LeafType leaf = LEAF_GREEN;				//  今の葉っぱ（最初は緑）
 	Leaf leaf_obj;							//	葉のインスタンス
 
-	float walk_anim = 0;						//	足の歩くアニメ
-	
+	float walk_anim = 0;					//	足の歩くアニメ
+	float pop_timer = 0.0f;			//	着替え直後のふくらみ用
 
 public:
 
@@ -26,6 +26,10 @@ public:
 	float GetY() const { return pos_y; }
 
 	//	プレイヤーに今の葉っぱを渡す
-	void SetLeaf(LeafType type) { leaf = type; }
+	void SetLeaf(LeafType type) {
+		if (type == leaf) return;		//	同じ葉っぱなら、何もしない
+		leaf = type;
+		pop_timer = 1.0f;				//	ふくらみ開始
+	}
 	LeafType GetLeaf() const { return leaf; }
 };
