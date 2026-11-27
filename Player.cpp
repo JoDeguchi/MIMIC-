@@ -8,7 +8,7 @@ using namespace DrawUtil;
 namespace
 {
 	constexpr float MOVE_SPEED = 3.5f;	//	移動スピード
-	constexpr float BODY_SIZE = 50.0f;  //  体の大きさ
+	constexpr float BODY_SIZE = 60.0f;  //  体の大きさ
 	constexpr float MAP_GAP = 20.0f;	//	マップ移動可能余白
 	constexpr float WALK_RATE = 14.0f / 60.0f;	//	歩く速さ（秒速）
 }
@@ -82,7 +82,7 @@ void Player::Draw(const Camera& camera)
 		float ly = (-0.18f + 0.18f * k) * size; 
 		//	足の揺れずらしながら
 		float shake_leg = sinf(walk_anim + k * 2.1f) * 0.07f *size;
-
+		//	回転行列もつけて線の描画
 		LineL(f, -0.12f * size, ly,-0.42f * size, ly + shake_leg + (k - 1) * 0.04f * size, legCol, 2.0f);
 		LineL(f, 0.12f * size, ly, 0.42f * size, ly - shake_leg + (k - 1) * 0.04f * size, legCol, 2.0f);
 	}

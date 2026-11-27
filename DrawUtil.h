@@ -12,7 +12,7 @@ namespace DrawUtil
 	//	inlineをつけることで関数を呼び出す処理を省略できる”可能性”がある
 	//----------------------------------------------------------------------
 	
-	//	範囲内にランダム範囲指定 　a～bの間
+	//	範囲内にランダム範囲指定 　a～bの間　小数で
 	inline float GetRandomF(float a, float b)
 	{
 		return a + (b - a) * (float)GetRand(10000) / 10000.0f;
@@ -38,9 +38,9 @@ namespace DrawUtil
 		if (sx < -obj_r || sx > WINDOW_W + obj_r || 
 			sy<-obj_r || sy>WINDOW_H + obj_r)
 		{
-			return true;
+			return false;
 		}
-		return false;
+		return true;
 	}
 
 

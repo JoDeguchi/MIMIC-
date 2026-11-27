@@ -29,4 +29,6 @@ void StartGameState::Draw()
 {
 	map.Draw(camera);		//	マップの描画
 	player.Draw(camera);    //  プレイヤー
+	map.DrawCanopy(camera);	//	マップ（木の描画）
+	
 }
